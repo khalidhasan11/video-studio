@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Studio — সহজ মোড</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#0f1420;color:#eef2f8}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:26px;margin:8px 0 4px}.sub{color:#9fb0c7;margin:0 0 18px}
+.step{background:#182034;border:1px solid #2a3854;border-radius:16px;padding:16px;margin:0 0 16px}
+.step h2{margin:0 0 12px;font-size:20px}.num{display:inline-block;background:#2fbf71;color:#06281a;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-weight:700;margin-right:8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card,.chip{border:2px solid #33456b;background:#101a2e;color:#eef2f8;border-radius:14px;padding:16px 12px;font-size:17px;cursor:pointer;text-align:left;min-height:56px}
+.card small{display:block;color:#9fb0c7;margin-top:4px;font-size:13px}
+.card.sel,.chip.sel{border-color:#2fbf71;background:#123528}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:12px 16px}
+label{display:block;margin:14px 0 6px;color:#c8d5ea;font-weight:600}
+textarea,input[type=text]{width:100%;background:#0d1526;color:#fff;border:1px solid #33456b;border-radius:12px;padding:14px;font-size:17px}
+textarea{min-height:90px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:18px;font-size:19px;font-weight:700;cursor:pointer;margin:10px 0;background:#24365c;color:#fff;min-height:60px}
+.btn.primary{background:#2fbf71;color:#052b1b}.btn:disabled{opacity:.55}
+.note{color:#9fb0c7;font-size:14px;line-height:1.55}.ok{color:#57e6a3}.warn{color:#ffd166}
+audio{width:100%;margin:10px 0}
+.hook{width:100%;text-align:left;margin:0 0 8px}
+.scene{margin:0 0 10px}.scene textarea{min-height:64px}
+.scene .cap{color:#9fb0c7;font-size:13px;margin-top:4px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0d1526;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
+a{color:#57e6a3}
+#toast{position:fixed;left:14px;right:14px;bottom:16px;background:#123528;border:1px solid #2fbf71;color:#dff7ea;border-radius:14px;padding:16px;font-size:16px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🎬 Video Studio — সহজ মোড</h1>
+<p class="sub">আইডিয়া দিন → AI সব বানাবে → আপনি শুধু সিলেক্ট করুন → Muse final video বানিয়ে দেবে। <a href="./index.html">পুরো Studio</a></p>
+
+<section class="step" id="s1">
+<h2><span class="num">১</span>আইডিয়া</h2>
+<div class="cards" id="modeCards">
+<button class="card" data-v="cartoon">🧒 Bangla cartoon<small>গল্প, চরিত্র, শিক্ষা</small></button>
+<button class="card" data-v="explainer">🕵️ Mr. Coldcase explainer<small>brand + টাকার stake</small></button>
+</div>
+<label for="idea">Topic / গল্পের আইডিয়া (এক লাইন হলেই হবে)</label>
+<textarea id="idea" placeholder="যেমন: গ্রামের মেয়ে মিনা দাদির হারানো ছাতা খুঁজে পায়"></textarea>
+<label>অথবা voice দিয়ে বলুন</label>
+<input type="file" id="voiceFile" accept="audio/*" style="font-size:16px">
+<button class="btn" id="recBtn">🎙️ Voice record করুন</button>
+<div id="voiceBox"></div>
+<p class="note">Voice দিলে Muse সেই voice শুনে গল্প/আইডিয়া বানাবে। Voice file এই page-এ শোনা/লেখা হয় না — Muse chat-এ attach করলে Muse শুনবে।</p>
+<label>Length</label><div class="chips" id="lenChips"></div>
+<label>Format</label><div class="chips" id="fmtChips"></div>
+<label>Language</label><div class="chips" id="langChips"></div>
+</section>
+
+<section class="step" id="s2">
+<h2><span class="num">২</span>AI বানিয়ে দিল</h2>
+<button class="btn primary" id="aiBtn">🤖 AI দিয়ে সব বানান</button>
+<p class="note" id="aiStatus">Button চাপলেই hook, গল্প/script আর title তৈরি হবে। AI busy থাকলে website নিজেই plan বানিয়ে দেবে — কখনো খালি হাতে ফিরবে না।</p>
+<div id="planBox"></div>
+</section>
+
+<section class="step" id="s3">
+<h2><span class="num">৩</span>সিলেক্ট করুন</h2>
+<label>Style</label><div class="cards" id="styleCards"></div>
+<label>Character</label><div class="cards" id="charCards"></div>
+<label>Music mood</label><div class="chips" id="musicChips"></div>
+<label>Caption style</label><div class="chips" id="capChips"></div>
+<label for="cover">Cover text (সর্বোচ্চ ৩ শব্দ)</label>
+<input type="text" id="cover" placeholder="যেমন: ছাতা হারিয়ে গেল!">
+</section>
+
+<section class="step" id="s4">
+<h2><span class="num">৪</span>Muse-কে পাঠান</h2>
+<pre id="summary">এখনো plan তৈরি হয়নি। Step 2-তে AI button চাপুন।</pre>
+<button class="btn primary" id="copyBtn">📋 Muse command copy করুন</button>
+<button class="btn" id="dlProject">⬇️ Project file download</button>
+<button class="btn" id="dlVoice" style="display:none">⬇️ Voice file download</button>
+<p class="note"><b>কীভাবে final video পাবেন:</b> ১) উপরের button-এ Muse command copy করুন। ২) Muse chat-এ paste করুন। ৩) Voice দিয়ে থাকলে voice file-টাও attach করুন। তাহলেই Muse script, voice, animation, render — সব করে final MP4 দিয়ে দেবে। Publish করবে না, শুধু final file দেবে।</p>
+</section>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const state={mode:"cartoon",idea:"",length:"60",format:"9:16",language:"Bangla",
+style:"2D chibi",character:"Mina + Dadi",music:"শান্ত",caption:"বড় Bangla",cover:"",
+hooks:[],hook:"",titles:[],title:"",scenes:[],planSource:""};
+let voiceData=null,voiceName="",voiceDur=0,recorder=null,recChunks=[];
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",3500);}
+function save(){try{localStorage.setItem("videostudio-simple-v1",JSON.stringify(state));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("videostudio-simple-v1")||"null");if(s)Object.assign(state,s);}catch(e){}}
+
+function group(elId,items,key,card){
+  const el=$(elId);el.innerHTML="";
+  items.forEach(it=>{
+    const v=Array.isArray(it)?it[0]:it,label=Array.isArray(it)?it[1]:it,small=Array.isArray(it)?it[2]:"";
+    const b=document.createElement("button");b.className=(card?"card":"chip")+(state[key]===v?" sel":"");
+    b.innerHTML=label+(small?"<small>"+small+"</small>":"");
+    b.onclick=()=>{state[key]=v;save();render();};
+    el.appendChild(b);
+  });
+}
+function render(){
+  document.querySelectorAll("#modeCards .card").forEach(b=>b.classList.toggle("sel",b.dataset.v===state.mode));
+  if($("idea").value!==state.idea)$("idea").value=state.idea;
+  if($("cover").value!==state.cover)$("cover").value=state.cover;
+  group("lenChips",[["30","30 সেকেন্ড"],["60","1 মিনিট"],["120","2 মিনিট"],["180","3 মিনিট"]],"length");
+  group("fmtChips",[["9:16","9:16 Shorts/Reels"],["16:9","16:9 YouTube"]],"format");
+  group("langChips",["Bangla","English"],"language");
+  group("styleCards",[["2D chibi","🧒 2D chibi","বড় চোখ, cute"],["flat","🎨 Flat cartoon","সহজ, পরিষ্কার"],["2.5D","🌈 2.5D","গভীরতা সহ"],["case-file","🕵️ Explainer case-file","Mr. Coldcase style"]],"style",true);
+  group("charCards",[["Mina + Dadi","👧 Mina + Dadi","পরিচিত জুটি"],["নতুন character","✨ নতুন character","AI বানাবে"],["brand explainer","🏷️ Brand explainer","brand + টাকা"]],"character",true);
+  group("musicChips",["শান্ত","মজার","রহস্য","আবেগ"],"music");
+  group("capChips",["বড় Bangla","English","দুটোই"],"caption");
+  renderPlan();renderSummary();
+}
+function renderPlan(){
+  const box=$("planBox");
+  if(!state.scenes.length){box.innerHTML="";return;}
+  let h="<label>Hook সিলেক্ট করুন (একটা চাপুন)</label>";
+  state.hooks.forEach(x=>{h+='<button class="card hook'+(state.hook===x?" sel":"")+'" data-hook="'+esc(x)+'">'+esc(x)+"</button>";});
+  h+="<label>গল্প / Script (বদলাতে চাইলে লিখুন)</label>";
+  state.scenes.forEach((s,i)=>{
+    h+='<div class="scene"><b>Scene '+(i+1)+'</b> <span class="cap">'+esc(s.duration||8)+'s</span>'+
+       '<textarea data-scene="'+i+'">'+esc(s.line)+'</textarea>'+
+       '<div class="cap">🎬 '+esc(s.visual||"")+" · Caption: "+esc(s.caption||"")+"</div></div>";
+  });
+  h+="<label>Title সিলেক্ট করুন</label>";
+  state.titles.forEach(x=>{h+='<button class="card hook'+(state.title===x?" sel":"")+'" data-title="'+esc(x)+'">'+esc(x)+"</button>";});
+  box.innerHTML=h;
+  box.querySelectorAll("[data-hook]").forEach(b=>b.onclick=()=>{state.hook=b.dataset.hook;save();render();});
+  box.querySelectorAll("[data-title]").forEach(b=>b.onclick=()=>{state.title=b.dataset.title;save();render();});
+  box.querySelectorAll("[data-scene]").forEach(t=>t.oninput=()=>{state.scenes[+t.dataset.scene].line=t.value;save();renderSummary();});
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderSummary(){
+  if(!state.scenes.length)return;
+  $("summary").textContent=
+    "Mode: "+(state.mode==="cartoon"?"Bangla cartoon":"Mr. Coldcase explainer")+"\n"+
+    "আইডিয়া: "+(state.idea||"(voice থেকে)")+"\n"+
+    "Length: "+state.length+"s · Format: "+state.format+" · Language: "+state.language+"\n"+
+    "Hook: "+state.hook+"\nTitle: "+state.title+"\n"+
+    "Style: "+state.style+" · Character: "+state.character+"\n"+
+    "Music: "+state.music+" · Caption: "+state.caption+" · Cover: "+(state.cover||"(AI বাছবে)")+"\n"+
+    "Voice: "+(voiceData?"আছে ("+voiceName+") — Muse chat-এ attach করতে হবে":"নেই")+"\n"+
+    "Scene: "+state.scenes.length+"টা · Plan source: "+state.planSource;
+}
+
+/* ---------- voice ---------- */
+function setVoice(dataUrl,name){
+  const bytes=Math.round(dataUrl.length*3/4);
+  if(bytes>8*1024*1024){toast("⚠️ Voice file 8MB-এর বড় — ছোট file দিন");return;}
+  voiceData=dataUrl;voiceName=name;
+  $("voiceBox").innerHTML='<audio controls src="'+dataUrl+'"></audio><p class="note ok" id="voiceInfo">✅ Voice পেয়েছি: '+esc(name)+'</p>';
+  const a=$("voiceBox").querySelector("audio");
+  a.onloadedmetadata=()=>{voiceDur=Math.round(a.duration||0);
+    $("voiceInfo").textContent="✅ Voice পেয়েছি: "+name+" · "+voiceDur+" সেকেন্ড · Muse এই voice শুনে গল্প বানাবে";renderSummary();};
+  $("dlVoice").style.display="block";renderSummary();
+}
+$("voiceFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>setVoice(r.result,f.name);r.readAsDataURL(f);
+};
+$("recBtn").onclick=async()=>{
+  if(recorder&&recorder.state==="recording"){recorder.stop();return;}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[];recorder=new MediaRecorder(stream);
+    recorder.ondataavailable=e=>recChunks.push(e.data);
+    recorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      $("recBtn").textContent="🎙️ Voice record করুন";
+      const blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});
+      const r=new FileReader();r.onload=()=>setVoice(r.result,"recorded-voice.webm");r.readAsDataURL(blob);
+    };
+    recorder.start();$("recBtn").textContent="⏹️ থামান (record হচ্ছে…)";
+  }catch(e){toast("Microphone পাওয়া যায়নি — browser permission দিন");}
+};
+
+/* ---------- AI plan ---------- */
+function compactPrompt(){
+  const n=Math.max(4,Math.min(6,Math.round((+state.length||60)/10)));
+  const kind=state.mode==="cartoon"
+    ?"Bangla cartoon story for kids/family, character "+state.character+", moral at end"
+    :"Mr. Coldcase style explainer: named brand + money stake + paradox hook, end with spoken question, no comment-bait";
+  return "Return ONLY valid JSON, no markdown. Schema: {\"hookOptions\":[5 strings],\"scenes\":[{\"line\":\"\",\"visual\":\"\",\"caption\":\"\",\"duration\":8}],\"titleOptions\":[3 strings],\"coverText\":\"max 3 words\"}. "+
+    "Make exactly "+n+" scenes. Type: "+kind+". Language: "+state.language+
+    ". Keep every field SHORT (line max 18 words, visual max 10 words) so JSON completes. Caption max 8 words. No escaped brackets. Idea: "+
+    (state.idea||"a village story").slice(0,500);
+}
+function repairJSON(text){
+  let cleaned=text.replace(/```(?:json|javascript|js)?/gi,"").replace(/```/g,"")
+    .replace(/\\([\[\]{}])/g,"$1").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").trim();
+  const start=cleaned.indexOf("{");if(start>0)cleaned=cleaned.slice(start);
+  const attempts=[cleaned];
+  let stack=[],q=false,esc2=false;
+  for(const c of cleaned){
+    if(q){if(esc2)esc2=false;else if(c==="\\")esc2=true;else if(c==='"')q=false;continue;}
+    if(c==='"')q=true;else if(c==="{"||c==="[")stack.push(c);
+    else if(c==="}"||c==="]")stack.pop();
+  }
+  let closed=cleaned+(q?'"':"");closed=closed.replace(/,\s*$/,"");
+  while(stack.length)closed+=(stack.pop()==="{"?"}":"]");
+  attempts.push(closed);
+  for(const a of attempts){
+    try{const x=JSON.parse(a.replace(/,\s*([}\]])/g,"$1"));if(x&&x.scenes)return x;}catch(e){}
+  }
+  throw new Error("bad json");
+}
+function localPlan(){
+  const idea=state.idea.trim()||"একটি নতুন গল্প";
+  if(state.mode==="cartoon"){
+    return{hookOptions:["মিনার জীবনে হঠাৎ কী ঘটল?","হারানো জিনিসটা কোথায় গেল?","সবাই হাসল, তারপর চুপ হয়ে গেল","একটা ছোট সিদ্ধান্ত বদলে দিল সব","শেষে কে জিতল?"],
+    scenes:[
+      {line:"বাংলার এক গ্রামে থাকত মিনা। "+idea,visual:"Mina in village, morning",caption:"গল্পের শুরু",duration:10},
+      {line:"একদিন হঠাৎ একটা সমস্যা দেখা দিল। সবাই চিন্তায় পড়ে গেল।",visual:"problem appears, worried faces",caption:"হঠাৎ সমস্যা!",duration:10},
+      {line:"মিনা ভাবল, ভয় পেলে চলবে না। সে একটা বুদ্ধি বের করল।",visual:"Mina thinking, idea light",caption:"একটা বুদ্ধি!",duration:10},
+      {line:"সে সবাইকে নিয়ে কাজে নেমে পড়ল। একে একে সব ঠিক হতে লাগল।",visual:"everyone working together",caption:"সবাই একসাথে",duration:10},
+      {line:"শেষে সমস্যা মিটে গেল। মিনা শিখল — সাহস আর সততা থাকলে সব হয়।",visual:"happy ending, sunset",caption:"সাহসই জয়",duration:10}],
+    titleOptions:["মিনার গল্প","শিক্ষামূলক গল্প","সাহসের গল্প"],coverText:"কী হলো তারপর?"};
+  }
+  return{hookOptions:["Your money is already gone.","Too late. They already took it.","This trick is legal.","You paid for nothing.","Stop. Check this first."],
+  scenes:[
+    {line:"Your money is already gone. They took it before you noticed.",visual:"store, price tag, red alert",caption:"MONEY GONE",duration:8},
+    {line:idea,visual:"receipt and contract close-up",caption:"THE CATCH",duration:12},
+    {line:"Here is how it works. The small print decides everything.",visual:"small print highlighted",caption:"SMALL PRINT",duration:10},
+    {line:"Most people never check. That is exactly why it works.",visual:"crowd walking past warning",caption:"NOBODY CHECKS",duration:10},
+    {line:"Check before you pay. Would you have caught this?",visual:"checkmark over receipt",caption:"CHECK FIRST",duration:8}],
+  titleOptions:["The money catch","Check before you pay","The hidden trick"],coverText:"MONEY GONE"};
+}
+function applyPlan(plan,source){
+  state.hooks=(plan.hookOptions||[]).slice(0,5);
+  state.hook=state.hooks[0]||"";
+  state.scenes=(plan.scenes||[]).map(s=>({line:String(s.line||""),visual:String(s.visual||""),
+    caption:String(s.caption||s.line||""),duration:+s.duration||8}));
+  state.titles=(plan.titleOptions||[]).slice(0,3);
+  state.title=state.titles[0]||"";
+  if(plan.coverText&&!state.cover)state.cover=String(plan.coverText);
+  state.planSource=source;save();render();
+}
+$("aiBtn").onclick=async()=>{
+  const btn=$("aiBtn"),st=$("aiStatus");
+  btn.disabled=true;
+  const models=["openai","openai-fast","mistral"];
+  let lastErr="";
+  for(let i=0;i<models.length;i++){
+    st.textContent="🤖 AI plan বানাচ্ছে… try "+(i+1)+"/3, page খোলা রাখুন।";
+    try{
+      const url="https://text.pollinations.ai/"+encodeURIComponent(compactPrompt())+
+        "?model="+models[i]+"&seed="+Math.floor(Math.random()*99999);
+      const r=await fetch(url);
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const plan=repairJSON(await r.text());
+      applyPlan(plan,"AI ("+models[i]+")");
+      st.innerHTML='<span class="ok">✅ AI plan তৈরি — hook আর title সিলেক্ট করুন।</span>';
+      btn.disabled=false;toast("✅ Plan তৈরি");return;
+    }catch(e){lastErr=e.message||"error";}
+  }
+  applyPlan(localPlan(),"offline plan-maker (AI busy: "+lastErr+")");
+  st.innerHTML='<span class="warn">⚠️ Free AI busy — website-এর নিজের plan-maker দিয়ে plan বানিয়ে দিলাম। পরে আবার চাপলে AI version আসতে পারে।</span>';
+  btn.disabled=false;toast("✅ Plan তৈরি (offline maker)");
+};
+
+/* ---------- send to Muse ---------- */
+function projectJSON(){
+  return{mode:state.mode,idea:state.idea,lengthSeconds:+state.length,format:state.format,
+    language:state.language,style:state.style,character:state.character,music:state.music,
+    captionStyle:state.caption,coverText:state.cover,selectedHook:state.hook,
+    hookOptions:state.hooks,selectedTitle:state.title,titleOptions:state.titles,
+    scenes:state.scenes,voiceAttached:!!voiceData,voiceFileName:voiceName||null,
+    voiceDurationSeconds:voiceDur||null,planSource:state.planSource};
+}
+function museCommand(){
+  return "তুমি আমার Video Production System। নিচের project অনুযায়ী script, plan, voice, "+
+  "animation scene, rendering — সব করে final output দাও। মাঝপথে জিজ্ঞেস করবে না, নিজে সিদ্ধান্ত নিয়ে শেষ পর্যন্ত বানিয়ে দেবে।\n"+
+  (voiceData?"আমি একটা voice file attach করেছি — আগে সেই voice শুনে গল্প/আইডিয়া বুঝে নাও, তারপর সেই অনুযায়ী story সাজাও।\n":"")+
+  "নিয়ম: cartoon হলে সত্যিকারের animated হতে হবে (character হাঁটবে, হাত-পা নাড়বে, চোখ পিটপিট, মুখ নড়বে); "+
+  "physics ঠিক থাকতে হবে (লাফে gravity arc, চুল/জামা/ছাতায় pendulum swing, পা মাটিতে আটকানো, পা-স্লাইড নয়); "+
+  "element structure ঠিক থাকতে হবে (ছাতায় ribs/scalloped edge/shaft/বাঁকা handle/tip); "+
+  "character cute chibi, smooth eased motion; caption নিচে; cover সর্বোচ্চ ৩ শব্দ; "+
+  "সব free tool দিয়ে; publish/upload করবে না, শুধু final file দেবে।\n"+
+  "Final output: MP4 video + thumbnail + SRT subtitle + title/description/tags + এক লাইনে সীমাবদ্ধতা থাকলে সৎভাবে।\n\n"+
+  "PROJECT JSON:\n"+JSON.stringify(projectJSON(),null,2);
+}
+function download(name,href){
+  const a=document.createElement("a");a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+$("copyBtn").onclick=async()=>{
+  const txt=museCommand();
+  try{await navigator.clipboard.writeText(txt);toast("📋 Copy হয়েছে — Muse chat-এ paste করুন");}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
+    ta.select();document.execCommand("copy");ta.remove();toast("📋 Copy হয়েছে — Muse chat-এ paste করুন");
+  }
+};
+$("dlProject").onclick=()=>{
+  const blob=new Blob([JSON.stringify(projectJSON(),null,2)],{type:"application/json"});
+  download("video-studio-project.json",URL.createObjectURL(blob));
+};
+$("dlVoice").onclick=()=>{if(voiceData)download(voiceName||"voice.webm",voiceData);};
+
+document.querySelectorAll("#modeCards .card").forEach(b=>b.onclick=()=>{state.mode=b.dataset.v;save();render();});
+$("idea").oninput=e=>{state.idea=e.target.value;save();renderSummary();};
+$("cover").oninput=e=>{state.cover=e.target.value;save();renderSummary();};
+load();render();
+</script>
+</body>
+</html>
