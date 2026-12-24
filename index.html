@@ -307,13 +307,35 @@ if(st)st.textContent='✅ AI plan এসেছে — scene সাজানো �
 parseAnswer();toast('🤖 AI plan তৈরি ✓ Hook বেছে Step 3-এ যান');return}
 catch(e){lastErr=e.message||String(e);await new Promise(res=>setTimeout(res,3000))}}
 btn.disabled=false;
-if(st)st.textContent='❌ AI connect হয়নি ('+lastErr+')। Internet/VPN check করে আবার চাপুন, অথবা Prompt copy করে Claude/ChatGPT-তে দিন।';
-toast('AI connect হয়নি: '+lastErr,true)}
+if(st)st.textContent='⚠️ Free AI busy ('+lastErr+') — website-er nijer plan maker diye plan baniye dilam. Pore AI button abar chaple AI version asbe.';
+p.pasteAnswer=JSON.stringify(localPlan(p));save();parseAnswer();
+toast('✅ Plan তৈরি (offline maker) — scene edit করে এগিয়ে যান')}
 function aiImages(btn){const p=active();const st=$('#ai-status');
 const style=p.mode==='cartoon'?'cute 2D Bangla village cartoon, bright colors, clean outlines, no text':'bold case-file explainer illustration, dramatic light, money conflict, no text';
 p.scenes.forEach((s,i)=>{const q=(s.visual||s.line)+' , '+(s.place||'')+' , '+style;
 s.imageUrl='https://image.pollinations.ai/prompt/'+encodeURIComponent(q)+'?width='+(p.settings.format==='16:9'?1280:720)+'&height='+(p.settings.format==='16:9'?720:1280)+'&seed='+(i+7)+'&nologo=true'});
 save();renderApp();toast('🎨 AI ছবি তৈরি হচ্ছে — Step 4 Preview-তে দেখুন। ছবি আসতে কিছুক্ষণ লাগতে পারে।')}
+
+function localPlan(p){const idea=p.idea.trim()||'একটি নতুন গল্প';const brand=p.brand||'এই ব্র্যান্ড',stake=p.stake||'টাকা';
+if(p.mode==='cartoon'){const ch=p.character||'মিনা',pl=p.setting||'বাংলার একটি গ্রাম';
+return {hookOptions:[ch+'-র জীবনে হঠাৎ কী ঘটল?','হারানো জিনিসটা কোথায় গেল?','সবাই হাসল, তারপর চুপ হয়ে গেল','একটা ছোট সিদ্ধান্ত বদলে দিল সব','শেষে কে জিতল?'],
+scenes:[
+{line:pl+'-এ থাকত '+ch+'। '+idea,visual:ch+' in '+pl+', morning',place:pl,action:'গল্পের শুরু',camera:'Wide',caption:'গল্পের শুরু',sfx:'পাখির ডাক',musicMood:'Calm',duration:10},
+{line:'একদিন হঠাৎ একটা সমস্যা দেখা দিল। সবাই চিন্তায় পড়ে গেল।',visual:'problem appears, worried faces',place:pl,action:'সমস্যা আসে',camera:'Close-up',caption:'হঠাৎ সমস্যা!',sfx:'অবাক শব্দ',musicMood:'Suspense',duration:10},
+{line:ch+' ভাবল, ভয় পেলে চলবে না। সে একটা বুদ্ধি বের করল।',visual:ch+' thinking, idea light',place:pl,action:'বুদ্ধি বের করে',camera:'Zoom in',caption:'একটা বুদ্ধি!',sfx:'টিং',musicMood:'Hopeful',duration:10},
+{line:'সে সবাইকে নিয়ে কাজে নেমে পড়ল। একে একে সব ঠিক হতে লাগল।',visual:'everyone working together',place:pl,action:'সবাই মিলে কাজ',camera:'Tracking shot',caption:'সবাই একসাথে',sfx:'কাজের শব্দ',musicMood:'Happy',duration:10},
+{line:'শেষে সমস্যা মিটে গেল। '+ch+' শিখল — সাহস আর একতা থাকলে সব হয়।',visual:'happy ending, sunset',place:pl,action:'সুখের শেষ',camera:'Wide',caption:'সাহসই জয়',sfx:'হাসি',musicMood:'Warm',duration:10}],
+titleOptions:[ch+'-র গল্প',pl+'-এর শিক্ষামূলক গল্প','সাহসের গল্প'],title:ch+'-র শিক্ষামূলক গল্প',
+description:idea,tags:'bangla cartoon, শিক্ষামূলক গল্প, village story'}}
+return {hookOptions:['Your '+stake+' is already gone.','Too late. '+brand+' already took it.','This '+stake+' trick is legal.','You paid '+stake+' for nothing.','Stop. Check this first.'],
+scenes:[
+{line:'Your '+stake+' is already gone. '+brand+' took it before you noticed.',visual:brand+' store, '+stake+' price tag, red alert',place:'Store checkout',action:'Money disappears',camera:'Close-up',caption:stake+' GONE',sfx:'Cash register',musicMood:'Suspense',duration:8},
+{line:idea,visual:'receipt and contract close-up',place:'Desk',action:'Evidence shown',camera:'Zoom in',caption:'THE CATCH',sfx:'Paper flip',musicMood:'Suspense',duration:12},
+{line:'Here is how it works. The small print decides everything.',visual:'small print highlighted',place:'Document',action:'Highlight terms',camera:'Pan',caption:'SMALL PRINT',sfx:'Marker',musicMood:'Tense',duration:10},
+{line:'Most people never check. That is exactly why it works.',visual:'crowd walking past warning sign',place:'Store aisle',action:'People ignore warning',camera:'Tracking shot',caption:'NOBODY CHECKS',sfx:'Crowd',musicMood:'Tense',duration:10},
+{line:'Check before you pay. Would you have caught this?',visual:'checkmark over receipt, question mark',place:'Checkout',action:'Final check',camera:'Static',caption:'CHECK FIRST',sfx:'Ding',musicMood:'Resolve',duration:8}],
+titleOptions:[brand+' '+stake+' catch','The '+stake+' trick','Check before you pay'],title:brand+': the '+stake+' catch',
+description:idea,tags:brand+', money, consumer alert'}}
 </script>
 <script type="text/plain" id="font-license">
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/bengali)
