@@ -27,6 +27,7 @@ audio{width:100%;margin:10px 0}
 .scene .cap{color:#9fb0c7;font-size:13px;margin-top:4px}
 pre{white-space:pre-wrap;word-break:break-word;background:#0d1526;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
 a{color:#57e6a3}
+.progress{position:sticky;top:0;z-index:8;background:#0f1420;padding:10px 0}.bar{height:10px;background:#24365c;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#2fbf71;width:25%;transition:width .3s}.auto{width:100%;text-align:left;border:3px solid #33456b;background:linear-gradient(135deg,#123528,#101a2e);color:#fff;border-radius:18px;padding:20px;font-size:21px;font-weight:800;cursor:pointer;margin:0 0 16px}.auto small{display:block;font-size:15px;font-weight:400;color:#c8d5ea;margin-top:6px;line-height:1.5}.auto.sel{border-color:#2fbf71;box-shadow:0 0 0 2px #2fbf71 inset}.sticky{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0f1420ee;padding:10px 14px;border-top:1px solid #2a3854}.sticky button{max-width:692px;margin:0 auto}details{margin:12px 0}summary{cursor:pointer;font-weight:700;padding:12px 0}.dim{opacity:.55}
 #toast{position:fixed;left:14px;right:14px;bottom:16px;background:#123528;border:1px solid #2fbf71;color:#dff7ea;border-radius:14px;padding:16px;font-size:16px;display:none;z-index:9}
 </style>
 </head>
@@ -34,6 +35,8 @@ a{color:#57e6a3}
 <div class="wrap">
 <h1>🎬 Video Studio — সহজ মোড</h1>
 <p class="sub">আইডিয়া দিন → AI সব বানাবে → আপনি শুধু সিলেক্ট করুন → Muse final video বানিয়ে দেবে। <a href="./index.html">পুরো Studio</a></p>
+<div class="progress"><div class="bar"><i id="progFill"></i></div><p class="note" id="progText" style="margin:6px 0 0"></p></div>
+<button class="auto sel" id="autoBtn">⚡ শুধু আইডিয়া দেবো, বাকি সব Muse বানাবে<small id="autoNote">ON আছে — আপনি শুধু আইডিয়া লিখুন (বা voice দিন), তারপর নিচের copy button চাপুন। Hook, গল্প, script, voice, animation, music, cover, render — সব Muse নিজে বানাবে। নিচের সিলেকশনগুলো চাইলে বদলাতে পারবেন, না বদলালেও চলবে।</small></button>
 
 <section class="step" id="s1">
 <h2><span class="num">১</span>আইডিয়া</h2>
@@ -48,6 +51,14 @@ a{color:#57e6a3}
 <button class="btn" id="recBtn">🎙️ Voice record করুন</button>
 <div id="voiceBox"></div>
 <p class="note">Voice দিলে Muse সেই voice শুনে গল্প/আইডিয়া বানাবে। Voice file এই page-এ শোনা/লেখা হয় না — Muse chat-এ attach করলে Muse শুনবে।</p>
+<label>🎙️ Voice কীভাবে হবে?</label>
+<div class="cards" id="voiceSrcCards"></div>
+<div id="aiVoiceBox">
+<label>AI voice-এর ধরন</label><div class="cards" id="voiceTypeCards"></div>
+<label>Voice-এর গতি</label><div class="chips" id="voiceSpeedChips"></div>
+<button class="btn" id="voicePreview">🔊 Voice শুনুন (preview)</button>
+<p class="note">Preview শুধু ধারণা দেওয়ার জন্য (browser-এর voice)। Final video-র আসল voice Muse generate করবে, script-এর সাথে lip-sync মিলিয়ে।</p>
+</div>
 <label>Length</label><div class="chips" id="lenChips"></div>
 <label>Format</label><div class="chips" id="fmtChips"></div>
 <label>Language</label><div class="chips" id="langChips"></div>
@@ -73,18 +84,20 @@ a{color:#57e6a3}
 <section class="step" id="s4">
 <h2><span class="num">৪</span>Muse-কে পাঠান</h2>
 <pre id="summary">এখনো plan তৈরি হয়নি। Step 2-তে AI button চাপুন।</pre>
+<details><summary>📋 Muse-এর জন্য পুরো production brief দেখুন</summary><pre id="briefPreview"></pre></details>
 <button class="btn primary" id="copyBtn">📋 Muse command copy করুন</button>
 <button class="btn" id="dlProject">⬇️ Project file download</button>
 <button class="btn" id="dlVoice" style="display:none">⬇️ Voice file download</button>
 <p class="note"><b>কীভাবে final video পাবেন:</b> ১) উপরের button-এ Muse command copy করুন। ২) Muse chat-এ paste করুন। ৩) Voice দিয়ে থাকলে voice file-টাও attach করুন। তাহলেই Muse script, voice, animation, render — সব করে final MP4 দিয়ে দেবে। Publish করবে না, শুধু final file দেবে।</p>
 </section>
 </div>
+<div class="sticky"><button class="btn primary" id="stickyBtn">📋 Muse command copy করুন</button></div>
 <div id="toast"></div>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const state={mode:"cartoon",idea:"",length:"60",format:"9:16",language:"Bangla",
+const state={auto:true,voiceSource:"ai",voiceType:"Bangla মেয়ে narrator",voiceSpeed:"স্বাভাবিক",mode:"cartoon",idea:"",length:"60",format:"9:16",language:"Bangla",
 style:"2D chibi",character:"Mina + Dadi",music:"শান্ত",caption:"বড় Bangla",cover:"",
 hooks:[],hook:"",titles:[],title:"",scenes:[],planSource:""};
 let voiceData=null,voiceName="",voiceDur=0,recorder=null,recChunks=[];
@@ -114,6 +127,17 @@ function render(){
   group("charCards",[["Mina + Dadi","👧 Mina + Dadi","পরিচিত জুটি"],["নতুন character","✨ নতুন character","AI বানাবে"],["brand explainer","🏷️ Brand explainer","brand + টাকা"]],"character",true);
   group("musicChips",["শান্ত","মজার","রহস্য","আবেগ"],"music");
   group("capChips",["বড় Bangla","English","দুটোই"],"caption");
+  group("voiceSrcCards",[["ai","🤖 AI voice generate করবে","Muse final voice বানাবে"],["own","🎙️ নিজের voice","upload/record করা file"]],"voiceSource",true);
+  group("voiceTypeCards",[["Bangla মেয়ে narrator","👩 Bangla মেয়ে narrator"],["Bangla ছেলে narrator","👨 Bangla ছেলে narrator"],["দাদি-বুড়ো voice","👵 দাদি-বুড়ো voice"],["English deep narrator","🕵️ English deep narrator","magnus-style"]],"voiceType",true);
+  group("voiceSpeedChips",["ধীর","স্বাভাবিক","দ্রুত"],"voiceSpeed");
+  $("aiVoiceBox").style.display=state.voiceSource==="ai"?"block":"none";
+  $("autoBtn").classList.toggle("sel",!!state.auto);
+  $("autoNote").textContent=state.auto?"ON আছে — আপনি শুধু আইডিয়া লিখুন (বা voice দিন), তারপর নিচের copy button চাপুন। Hook, গল্প, script, voice, animation, music, cover, render — সব Muse নিজে বানাবে। নিচের সিলেকশনগুলো চাইলে বদলাতে পারবেন, না বদলালেও চলবে।":"OFF — আপনি নিজে hook/style/character/music সিলেক্ট করবেন। আবার চাপ দিলে সব auto হয়ে যাবে।";
+  $("s2").classList.toggle("dim",!!state.auto);$("s3").classList.toggle("dim",!!state.auto);
+  const done=(state.idea.trim()||voiceData?1:0)+(state.scenes.length?1:0)+(state.hook?1:0)+1;
+  $("progFill").style.width=(done*25)+"%";
+  $("progText").textContent=state.auto?"⚡ Auto mode: আইডিয়া লিখুন → copy চাপুন। মাত্র 2 tap!":"ধাপ "+done+"/4 সম্পূর্ণ";
+  $("stickyBtn").textContent=state.idea.trim()||voiceData?"📋 Muse command copy করুন":"✍️ আগে আইডিয়া লিখুন";
   renderPlan();renderSummary();
 }
 function renderPlan(){
@@ -136,7 +160,8 @@ function renderPlan(){
 }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderSummary(){
-  if(!state.scenes.length)return;
+  $("briefPreview").textContent=museCommand();
+  if(!state.scenes.length){$("summary").textContent=state.auto?"⚡ Auto mode ON\nআইডিয়া: "+(state.idea||"(এখনো লেখা হয়নি)")+"\nবাকি সব Muse নিজে বানাবে — copy button চাপুন।":"এখনো plan তৈরি হয়নি। Step 2-তে AI button চাপুন।";return;}
   $("summary").textContent=
     "Mode: "+(state.mode==="cartoon"?"Bangla cartoon":"Mr. Coldcase explainer")+"\n"+
     "আইডিয়া: "+(state.idea||"(voice থেকে)")+"\n"+
@@ -144,7 +169,7 @@ function renderSummary(){
     "Hook: "+state.hook+"\nTitle: "+state.title+"\n"+
     "Style: "+state.style+" · Character: "+state.character+"\n"+
     "Music: "+state.music+" · Caption: "+state.caption+" · Cover: "+(state.cover||"(AI বাছবে)")+"\n"+
-    "Voice: "+(voiceData?"আছে ("+voiceName+") — Muse chat-এ attach করতে হবে":"নেই")+"\n"+
+    "Voice: "+voiceSpec()+"\n"+
     "Scene: "+state.scenes.length+"টা · Plan source: "+state.planSource;
 }
 
@@ -238,6 +263,9 @@ function applyPlan(plan,source){
   state.titles=(plan.titleOptions||[]).slice(0,3);
   state.title=state.titles[0]||"";
   if(plan.coverText&&!state.cover)state.cover=String(plan.coverText);
+  if(state.auto){state.hook=state.hooks[0]||state.hook;state.title=state.titles[0]||state.title;
+    if(state.mode==="cartoon"){state.style="2D chibi";state.character="Mina + Dadi";state.music="আবেগ";state.caption="বড় Bangla";}
+    else{state.style="case-file";state.character="brand explainer";state.music="রহস্য";state.caption="English";}}
   state.planSource=source;save();render();
 }
 $("aiBtn").onclick=async()=>{
@@ -265,24 +293,60 @@ $("aiBtn").onclick=async()=>{
 
 /* ---------- send to Muse ---------- */
 function projectJSON(){
-  return{mode:state.mode,idea:state.idea,lengthSeconds:+state.length,format:state.format,
+  return{autoMode:!!state.auto,voiceSource:state.voiceSource,voiceType:state.voiceType,voiceSpeed:state.voiceSpeed,mode:state.mode,idea:state.idea,lengthSeconds:+state.length,format:state.format,
     language:state.language,style:state.style,character:state.character,music:state.music,
     captionStyle:state.caption,coverText:state.cover,selectedHook:state.hook,
     hookOptions:state.hooks,selectedTitle:state.title,titleOptions:state.titles,
     scenes:state.scenes,voiceAttached:!!voiceData,voiceFileName:voiceName||null,
     voiceDurationSeconds:voiceDur||null,planSource:state.planSource};
 }
+function voiceSpec(){
+  if(state.voiceSource==="own")return voiceData?"নিজের voice file ("+voiceName+", "+voiceDur+"s) — Muse chat-এ attach করা হবে; Muse শুনে গল্প সাজাবে ও সেই voice ব্যবহার করবে":"নিজের voice (file এখনো দেওয়া হয়নি)";
+  return "AI voice Muse generate করবে — ধরন: "+state.voiceType+", গতি: "+state.voiceSpeed;
+}
+function sceneRows(){
+  let t=0;const rows=[];
+  const places=state.mode==="cartoon"?["গ্রামের বাড়ির উঠান","আমগাছের নিচে","গ্রামের পথ","পুকুরপাড়","বাড়ির বারান্দা"]:["store checkout","desk / document close-up","store aisle","receipt close-up","final check frame"];
+  const acts=state.mode==="cartoon"?["হেঁটে আসে, হাত নাড়ে","খুঁজতে খুঁজতে হাঁটে, ঝুঁকে দেখে","দৌড়ায়, থামে, অবাক হয়","জিনিসটা তুলে নেয়","হাসে, সবাই একসাথে"]:["money/price tag zoom-in","evidence highlight","crowd passes warning","small print pan","checkmark + question hold"];
+  const expr=state.mode==="cartoon"?["খুশি","চিন্তিত","অবাক","আশাবাদী","তৃপ্ত হাসি"]:["shock","serious","tension","realisation","direct question"];
+  state.scenes.forEach((s,i)=>{
+    const d=+s.duration||8;
+    rows.push("Scene "+(i+1)+" ["+t+"–"+(t+d)+"s]\n"+
+      "  সংলাপ/line: "+s.line+"\n"+
+      "  Visual: "+(s.visual||"scene অনুযায়ী সাজাও")+"\n"+
+      "  জায়গা: "+(s.place||places[i%places.length])+"\n"+
+      "  Character action: "+(s.action||acts[i%acts.length])+"\n"+
+      "  Expression: "+(s.expression||expr[i%expr.length])+"\n"+
+      "  Camera: "+(s.camera||(i===0?"close-up hook frame, তারপর wide":"tracking / gentle push-in"))+"\n"+
+      "  Caption: "+(s.caption||s.line)+"\n"+
+      "  SFX: "+(s.sfx||(state.mode==="cartoon"?"পাখি/বাতাস/পায়ের শব্দ scene অনুযায়ী":"cash register / paper / ding scene অনুযায়ী"))+"\n"+
+      "  Music: "+state.music+" mood, voice-এর নিচে ducking\n"+
+      "  Physics: লাফে gravity arc, চুল/জামা/ছাতায় pendulum swing, পা মাটিতে আটকানো (পা-স্লাইড নয়), দিক বদলে character flip bug নয়\n"+
+      "  Element structure: ছাতায় ribs+scalloped edge+shaft+বাঁকা handle+tip, গাছে ডাল-পাতা-ফল, ঘরে ছাদ-দরজা-জানালা — প্রতিটা element-এর আসল গঠন ঠিক রাখো");
+    t+=d;
+  });
+  return rows.length?rows.join("\n"):"(Scene এখনো তৈরি হয়নি — Muse নিজে "+state.length+" সেকেন্ডের জন্য ৫–৬টা scene-এ ভাগ করে উপরের কাঠামোতেই সাজিয়ে নাও)";
+}
 function museCommand(){
-  return "তুমি আমার Video Production System। নিচের project অনুযায়ী script, plan, voice, "+
-  "animation scene, rendering — সব করে final output দাও। মাঝপথে জিজ্ঞেস করবে না, নিজে সিদ্ধান্ত নিয়ে শেষ পর্যন্ত বানিয়ে দেবে।\n"+
-  (voiceData?"আমি একটা voice file attach করেছি — আগে সেই voice শুনে গল্প/আইডিয়া বুঝে নাও, তারপর সেই অনুযায়ী story সাজাও।\n":"")+
-  "নিয়ম: cartoon হলে সত্যিকারের animated হতে হবে (character হাঁটবে, হাত-পা নাড়বে, চোখ পিটপিট, মুখ নড়বে); "+
-  "physics ঠিক থাকতে হবে (লাফে gravity arc, চুল/জামা/ছাতায় pendulum swing, পা মাটিতে আটকানো, পা-স্লাইড নয়); "+
-  "element structure ঠিক থাকতে হবে (ছাতায় ribs/scalloped edge/shaft/বাঁকা handle/tip); "+
-  "character cute chibi, smooth eased motion; caption নিচে; cover সর্বোচ্চ ৩ শব্দ; "+
-  "সব free tool দিয়ে; publish/upload করবে না, শুধু final file দেবে।\n"+
-  "Final output: MP4 video + thumbnail + SRT subtitle + title/description/tags + এক লাইনে সীমাবদ্ধতা থাকলে সৎভাবে।\n\n"+
-  "PROJECT JSON:\n"+JSON.stringify(projectJSON(),null,2);
+  const modeName=state.mode==="cartoon"?"Bangla cartoon story":"Mr. Coldcase explainer";
+  return "তুমি আমার Video Production System। নিচের production brief অনুযায়ী প্রতিটা step বুঝে final video বানিয়ে দাও।\n"+
+  (state.auto?"⚡ AUTO MODE: আমি শুধু আইডিয়া দিয়েছি। গল্প, script, hook, voice, animation, music, cover, render — সব তুমি নিজে generate করবে। নিচে যা auto-সিলেক্ট করা আছে তা বদলাতে পারো যদি ভালো হয়।\n":"")+
+  "\n১) ভিডিও তথ্য\nMode: "+modeName+" | Length: "+state.length+"s | Format: "+state.format+" | Language: "+state.language+
+  "\nStyle: "+state.style+" | Character: "+state.character+" | Music: "+state.music+" | Caption: "+state.caption+" | Cover text: "+(state.cover||"(তুমি বাছো, সর্বোচ্চ ৩ শব্দ)")+
+  "\n\n২) আইডিয়া / voice নির্দেশ\nআইডিয়া: "+(state.idea||"(voice থেকে বুঝে নাও)")+"\n"+
+  (voiceData?"আমি voice file attach করেছি ("+voiceName+") — আগে শুনে গল্প/আইডিয়া বুঝে নাও, তারপর সেই অনুযায়ী story সাজাও।\n":"")+
+  "\n৩) Hook\nSelected hook: "+(state.hook||"(তুমি সেরাটা বানাও — প্রথম ১ সেকেন্ডেই সম্পূর্ণ)")+
+  "\nAlternatives: "+(state.hooks.length?state.hooks.join(" | "):"(তুমি ৫টা বানিয়ে সেরাটা বাছো)")+
+  "\nTitle: "+(state.title||"(তুমি বাছো)")+" | Title options: "+(state.titles.length?state.titles.join(" | "):"(৩টা বানাও)")+
+  "\n\n৪) Scene-by-scene plan\n"+sceneRows()+
+  "\n\n৫) Voice নির্দেশ\n"+voiceSpec()+
+  "\nLoudness −14 LUFS, peak −1 dBTP। Brand-এর উচ্চারণ পরিষ্কার (যেমন Target = TAR-get)। Caption voice-এর সাথে sync, lip-sync মুখের নড়াচড়া মিলিয়ে।"+
+  "\n\n৬) Animation নিয়ম\nCartoon সত্যিকারের animated হবে: character হাঁটবে/দৌড়াবে, হাত-পা নাড়বে, চোখ পিটপিট, মুখ নড়বে, চুল/জামা দুলবে। শুধু static ছবি zoom করা চলবে না।"+
+  "\nPhysics ঠিক: gravity arc, pendulum swing, পা মাটিতে, squash-stretch-এ volume ঠিক, বৃষ্টি/বাতাসের দিক এক। Element structure ঠিক (উপরে scene অনুযায়ী দেওয়া)। Character cute chibi, smooth eased motion, ChatGPT/Claude-level smoothness। Caption নিচে, উপরে text নয়। Cover = hook = প্রথম frame।"+
+  "\n\n৭) Final output\nMP4 video ("+(state.format==="9:16"?"1080×1920":"1920×1080")+") + thumbnail/cover + SRT subtitle + title (৩ option) + description + tags।"+
+  "\n\n৮) QC checklist (নিজে যাচাই করে তারপর দেবে)\n□ পুরো video চালিয়ে দেখেছি, hook প্রথম ১ সেকেন্ডে ঠিক □ caption voice-এর সাথে মিলেছে □ কালো/freeze frame নেই □ পা-স্লাইড/flip bug নেই □ element structure ঠিক □ voice কাটা পড়েনি, loudness ঠিক □ cover 120px-এ পড়া যায়। সমস্যা পেলে নিজে ঠিক করে আবার render করো।"+
+  "\n\n৯) নিয়ম\nসব free tool দিয়ে। Publish/upload করবে না, শুধু final file দেবে। মাঝপথে জিজ্ঞেস করবে না, নিজে সিদ্ধান্ত নিয়ে শেষ পর্যন্ত বানাবে। একটা scene বদলাতে বললে শুধু সেটাই বদলাবে। যেটা পারবে না সৎভাবে বলবে। আমাকে 'তুমি' করে, Bangla/Banglish-এ কথা বলবে।"+
+  "\n\nPROJECT JSON:\n"+JSON.stringify(projectJSON(),null,2);
 }
 function download(name,href){
   const a=document.createElement("a");a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -304,6 +368,22 @@ $("dlVoice").onclick=()=>{if(voiceData)download(voiceName||"voice.webm",voiceDat
 document.querySelectorAll("#modeCards .card").forEach(b=>b.onclick=()=>{state.mode=b.dataset.v;save();render();});
 $("idea").oninput=e=>{state.idea=e.target.value;save();renderSummary();};
 $("cover").oninput=e=>{state.cover=e.target.value;save();renderSummary();};
+$("autoBtn").onclick=()=>{state.auto=!state.auto;save();render();toast(state.auto?"⚡ Auto mode ON — শুধু আইডিয়া দিন":"Auto mode OFF — নিজে সিলেক্ট করুন");};
+$("stickyBtn").onclick=()=>{if(!state.idea.trim()&&!voiceData){$("idea").focus();$("s1").scrollIntoView({behavior:"smooth"});toast("✍️ আগে আইডিয়া লিখুন বা voice দিন");return;}$("copyBtn").click();};
+$("voicePreview").onclick=()=>{
+  try{
+    const en=state.voiceType.indexOf("English")===0||state.language==="English";
+    const text=(state.scenes[0]&&state.scenes[0].line)||(en?"Your money is already gone. Check before you pay.":"বাংলার এক গ্রামে থাকত মিনা। একদিন হঠাৎ একটা সমস্যা দেখা দিল।");
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=en?"en-US":"bn-BD";
+    u.rate=state.voiceSpeed==="ধীর"?0.8:state.voiceSpeed==="দ্রুত"?1.2:1;
+    u.pitch=state.voiceType.indexOf("মেয়ে")>0?1.2:state.voiceType.indexOf("দাদি")===0?0.8:en?0.7:0.95;
+    const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().indexOf(en?"en":"bn")===0);
+    if(v)u.voice=v;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+    toast("🔊 Preview চলছে — final voice Muse বানাবে");
+  }catch(e){toast("এই browser-এ voice preview নেই — final voice Muse বানাবে");}
+};
 load();render();
 </script>
 </body>
