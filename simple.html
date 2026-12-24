@@ -28,6 +28,35 @@ audio{width:100%;margin:10px 0}
 pre{white-space:pre-wrap;word-break:break-word;background:#0d1526;border-radius:12px;padding:14px;font-size:14px;line-height:1.6}
 a{color:#57e6a3}
 .progress{position:sticky;top:0;z-index:8;background:#0f1420;padding:10px 0}.bar{height:10px;background:#24365c;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#2fbf71;width:25%;transition:width .3s}.auto{width:100%;text-align:left;border:3px solid #33456b;background:linear-gradient(135deg,#123528,#101a2e);color:#fff;border-radius:18px;padding:20px;font-size:21px;font-weight:800;cursor:pointer;margin:0 0 16px}.auto small{display:block;font-size:15px;font-weight:400;color:#c8d5ea;margin-top:6px;line-height:1.5}.auto.sel{border-color:#2fbf71;box-shadow:0 0 0 2px #2fbf71 inset}.sticky{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#0f1420ee;padding:10px 14px;border-top:1px solid #2a3854}.sticky button{max-width:692px;margin:0 auto}details{margin:12px 0}summary{cursor:pointer;font-weight:700;padding:12px 0}.dim{opacity:.55}
+
+/* timeline editor */
+.tl{background:#0a0f1c;border:1px solid #2a3854;border-radius:16px;padding:12px}
+.tl-preview{position:relative;margin:0 auto;background:linear-gradient(160deg,#1d3a5f,#123528 60%,#0d1526);border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+.tl-preview.p916{width:min(240px,70vw);aspect-ratio:9/16}.tl-preview.p169{width:100%;aspect-ratio:16/9}
+.tl-visual{font-size:64px}.tl-vdesc{color:#c8d5ea;font-size:14px;padding:0 14px;line-height:1.5}
+.tl-cap{position:absolute;left:8px;right:8px;bottom:34px;background:#000a;border-radius:10px;padding:8px;font-size:19px;font-weight:800}
+.tl-meta{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:13px;color:#dff7ea;text-shadow:0 1px 3px #000}
+.tl-controls{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.tl-controls .btn{width:auto;flex:1;margin:0;padding:14px 10px;font-size:17px}
+.tl-tools{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.tl-tools button{flex:0 0 auto;background:#182034;color:#eef2f8;border:1px solid #33456b;border-radius:10px;padding:12px 14px;font-size:15px;cursor:pointer;min-height:48px}
+.tl-scroll{overflow-x:auto;overflow-y:hidden;background:#0d1526;border-radius:12px;padding:10px 6px 6px;position:relative}
+.tl-track{position:relative;min-height:118px}
+.tl-blocks{display:flex;gap:3px}
+.tl-block{flex:0 0 auto;background:linear-gradient(180deg,#2a4a7f,#1b2c4d);border:2px solid #3d5a8f;border-radius:8px;padding:6px 4px;cursor:pointer;overflow:hidden;height:64px}
+.tl-block.sel{border-color:#ffd166;background:linear-gradient(180deg,#7f5a1b,#4d3a1b)}
+.tl-block b{display:block;font-size:13px;white-space:nowrap}
+.tl-block span{display:block;font-size:11px;color:#c8d5ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-wave{display:flex;gap:3px;margin-top:4px}
+.tl-wave div{flex:0 0 auto;height:38px;display:flex;align-items:center;gap:1px;overflow:hidden;background:#101a2e;border-radius:6px;padding:0 2px}
+.tl-wave i{flex:1;background:#3fa7ff;border-radius:2px;min-width:2px}
+.tl-head{position:absolute;top:0;bottom:0;width:3px;background:#ff4757;z-index:3;pointer-events:none}
+.tl-head:before{content:"";position:absolute;top:-2px;left:-6px;border:7px solid transparent;border-top:9px solid #ff4757}
+.tl-editor label{margin-top:10px}
+.tl-editor select{width:100%;background:#0d1526;color:#fff;border:1px solid #33456b;border-radius:12px;padding:14px;font-size:17px;min-height:52px}
+.tl-editor input[type=range]{width:100%;height:44px}
+.tl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.tl-row{grid-template-columns:1fr}}
 #toast{position:fixed;left:14px;right:14px;bottom:16px;background:#123528;border:1px solid #2fbf71;color:#dff7ea;border-radius:14px;padding:16px;font-size:16px;display:none;z-index:9}
 </style>
 </head>
@@ -81,6 +110,43 @@ a{color:#57e6a3}
 <input type="text" id="cover" placeholder="যেমন: ছাতা হারিয়ে গেল!">
 </section>
 
+
+<section class="step" id="sTimeline">
+<h2><span class="num">🎬</span>Timeline edit — scene by scene</h2>
+<p class="note">Final output-এর প্রতিটা scene এখানে সাজান: scene চাপুন, সংলাপ/visual/সময় বদলান, split/copy/delete করুন। বদলগুলো Muse brief-এ নিজে নিজে যাবে। Preview হলো storyboard — আসল rendered video Muse বানাবে।</p>
+<div class="tl">
+<div class="tl-preview p916" id="tlPreview">
+<div><div class="tl-visual" id="tlEmoji">🎬</div><div class="tl-vdesc" id="tlVdesc"></div></div>
+<div class="tl-meta"><span id="tlSceneNo"></span><span id="tlTime"></span></div>
+<div class="tl-cap" id="tlCap"></div>
+</div>
+<div class="tl-controls">
+<button class="btn primary" id="tlPlay">▶️ Play</button>
+<button class="btn" id="tlSpeed">Speed 1x</button>
+<button class="btn" id="tlZoomOut">➖ Zoom</button>
+<button class="btn" id="tlZoomIn">➕ Zoom</button>
+</div>
+<p class="note" id="tlTotal" style="margin:0 0 8px"></p>
+<div class="tl-tools">
+<button id="tlSplit">✂️ Split</button>
+<button id="tlCopy">📋 Copy scene</button>
+<button id="tlPaste">📥 Paste</button>
+<button id="tlDelete">🗑️ Delete</button>
+<button id="tlLeft">⬅️ আগে</button>
+<button id="tlRight">➡️ পরে</button>
+<button id="tlAdd">➕ নতুন scene</button>
+</div>
+<div class="tl-scroll" id="tlScroll"><div class="tl-track" id="tlTrack">
+<div class="tl-blocks" id="tlBlocks"></div>
+<div class="tl-wave" id="tlWave"></div>
+<div class="tl-head" id="tlHead" style="left:0"></div>
+</div></div>
+<p class="note" id="tlWaveNote">🎙️ Voice waveform (ধারণা) — voice file দিলে আসল waveform দেখাবে</p>
+<div class="tl-editor" id="tlEditor"></div>
+<button class="btn primary" id="tlExport">⬇️ Final export — Muse brief copy</button>
+<p class="note">Final export চাপলে পুরো production brief copy হবে। Muse chat-এ paste করলেই Muse এই timeline অনুযায়ী final MP4 বানিয়ে দেবে।</p>
+</div>
+</section>
 <section class="step" id="s4">
 <h2><span class="num">৪</span>Muse-কে পাঠান</h2>
 <pre id="summary">এখনো plan তৈরি হয়নি। Step 2-তে AI button চাপুন।</pre>
@@ -99,7 +165,8 @@ a{color:#57e6a3}
 const $=id=>document.getElementById(id);
 const state={auto:true,voiceSource:"ai",voiceType:"Bangla মেয়ে narrator",voiceSpeed:"স্বাভাবিক",mode:"cartoon",idea:"",length:"60",format:"9:16",language:"Bangla",
 style:"2D chibi",character:"Mina + Dadi",music:"শান্ত",caption:"বড় Bangla",cover:"",
-hooks:[],hook:"",titles:[],title:"",scenes:[],planSource:""};
+hooks:[],hook:"",titles:[],title:"",scenes:[],planSource:"",tlSel:0,tlZoom:14};
+let tlClipboard=null,tlPlaying=false,tlPlayT=0,tlTimer=null,tlSpeed=1,tlPeaks=null;
 let voiceData=null,voiceName="",voiceDur=0,recorder=null,recChunks=[];
 
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",3500);}
@@ -138,7 +205,7 @@ function render(){
   $("progFill").style.width=(done*25)+"%";
   $("progText").textContent=state.auto?"⚡ Auto mode: আইডিয়া লিখুন → copy চাপুন। মাত্র 2 tap!":"ধাপ "+done+"/4 সম্পূর্ণ";
   $("stickyBtn").textContent=state.idea.trim()||voiceData?"📋 Muse command copy করুন":"✍️ আগে আইডিয়া লিখুন";
-  renderPlan();renderSummary();
+  renderPlan();renderSummary();tlRender(false);
 }
 function renderPlan(){
   const box=$("planBox");
@@ -182,7 +249,7 @@ function setVoice(dataUrl,name){
   const a=$("voiceBox").querySelector("audio");
   a.onloadedmetadata=()=>{voiceDur=Math.round(a.duration||0);
     $("voiceInfo").textContent="✅ Voice পেয়েছি: "+name+" · "+voiceDur+" সেকেন্ড · Muse এই voice শুনে গল্প বানাবে";renderSummary();};
-  $("dlVoice").style.display="block";renderSummary();
+  $("dlVoice").style.display="block";tlPeaks=null;tlRealWave();renderSummary();
 }
 $("voiceFile").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -320,7 +387,7 @@ function sceneRows(){
       "  Camera: "+(s.camera||(i===0?"close-up hook frame, তারপর wide":"tracking / gentle push-in"))+"\n"+
       "  Caption: "+(s.caption||s.line)+"\n"+
       "  SFX: "+(s.sfx||(state.mode==="cartoon"?"পাখি/বাতাস/পায়ের শব্দ scene অনুযায়ী":"cash register / paper / ding scene অনুযায়ী"))+"\n"+
-      "  Music: "+state.music+" mood, voice-এর নিচে ducking\n"+
+      "  Music: "+(s.music||state.music)+" mood, voice-এর নিচে ducking\n"+
       "  Physics: লাফে gravity arc, চুল/জামা/ছাতায় pendulum swing, পা মাটিতে আটকানো (পা-স্লাইড নয়), দিক বদলে character flip bug নয়\n"+
       "  Element structure: ছাতায় ribs+scalloped edge+shaft+বাঁকা handle+tip, গাছে ডাল-পাতা-ফল, ঘরে ছাদ-দরজা-জানালা — প্রতিটা element-এর আসল গঠন ঠিক রাখো");
     t+=d;
@@ -384,7 +451,158 @@ $("voicePreview").onclick=()=>{
     toast("🔊 Preview চলছে — final voice Muse বানাবে");
   }catch(e){toast("এই browser-এ voice preview নেই — final voice Muse বানাবে");}
 };
-load();render();
+
+/* ---------- timeline editor ---------- */
+function tlEnsure(){
+  if(!state.scenes.length){
+    const demo=localPlan();state.scenes=demo.scenes;state.hooks=demo.hookOptions;state.hook=demo.hookOptions[0];
+    state.titles=demo.titleOptions;state.title=demo.titleOptions[0];state.planSource="demo scene (try করার জন্য)";
+  }
+  state.scenes.forEach((s,i)=>{s.duration=Math.max(2,Math.min(20,+s.duration||8));
+    if(!s.place)s.place="";if(!s.action)s.action="";if(!s.expression)s.expression="";
+    if(!s.camera)s.camera="tracking / gentle push-in";if(!s.music)s.music=state.music;if(!s.sfx)s.sfx="";});
+  if(state.tlSel>=state.scenes.length)state.tlSel=state.scenes.length-1;
+  if(state.tlSel<0)state.tlSel=0;
+}
+function tlTotal(){return state.scenes.reduce((a,s)=>a+(+s.duration||8),0);}
+function tlStart(i){let t=0;for(let k=0;k<i;k++)t+=+state.scenes[k].duration||8;return t;}
+function tlEmoji(s){
+  const v=(s.visual+" "+s.line).toLowerCase();
+  if(/rain|বৃষ্টি|umbrella|ছাতা/.test(v))return "☂️🌧️";
+  if(/tree|গাছ|mango|আম/.test(v))return "🌳🥭";
+  if(/village|গ্রাম|house|বাড়ি|morning|সকাল/.test(v))return "🏡🌅";
+  if(/problem|সমস্যা|worried|চিন্তা/.test(v))return "😟❓";
+  if(/idea|বুদ্ধি|thinking|ভাব/.test(v))return "💡🤔";
+  if(/together|সবাই|working|কাজ/.test(v))return "🤝✨";
+  if(/happy|sunset|হাসি|শেষ/.test(v))return "🌇😊";
+  if(/store|price|money|টাকা|receipt/.test(v))return "🏪💸";
+  if(/document|print|contract/.test(v))return "📄🔍";
+  if(/crowd|people/.test(v))return "👥🚶";
+  if(/check|checkmark/.test(v))return "✅❓";
+  return state.mode==="cartoon"?"🧒🎬":"🕵️🎬";
+}
+function tlBars(i,w){
+  const n=Math.max(4,Math.floor(w/7));let out="";
+  for(let k=0;k<n;k++){
+    let v;
+    if(tlPeaks&&tlPeaks.length){const idx=Math.floor((tlStart(i)+(+state.scenes[i].duration||8)*k/n)/Math.max(1,tlTotal())*tlPeaks.length);v=tlPeaks[Math.min(tlPeaks.length-1,idx)];}
+    else v=0.25+0.7*Math.abs(Math.sin(i*7.3+k*1.7)*Math.cos(k*0.9+i));
+    out+='<i style="height:'+Math.round(6+v*28)+'px"></i>';
+  }
+  return out;
+}
+async function tlRealWave(){
+  if(!voiceData||tlPeaks)return;
+  try{
+    const buf=await (await fetch(voiceData)).arrayBuffer();
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const audio=await ctx.decodeAudioData(buf);
+    const ch=audio.getChannelData(0),N=600,per=Math.floor(ch.length/N);tlPeaks=[];
+    for(let i=0;i<N;i++){let m=0;for(let j=0;j<per;j+=Math.max(1,Math.floor(per/50)))m=Math.max(m,Math.abs(ch[i*per+j]||0));tlPeaks.push(m);}
+    $("tlWaveNote").textContent="🎙️ Voice waveform (আপনার আসল voice file থেকে)";
+    tlRender(false);
+  }catch(e){}
+}
+function tlRender(rebuildEditor){
+  tlEnsure();
+  const z=state.tlZoom||14;
+  const blocks=$("tlBlocks"),wave=$("tlWave");
+  blocks.innerHTML="";wave.innerHTML="";
+  state.scenes.forEach((s,i)=>{
+    const w=Math.max(56,(+s.duration||8)*z);
+    const b=document.createElement("button");b.className="tl-block"+(i===state.tlSel?" sel":"");b.style.width=w+"px";
+    b.innerHTML="<b>Scene "+(i+1)+" · "+(+s.duration||8)+"s</b><span>"+esc(s.caption||s.line)+"</span>";
+    b.onclick=()=>{state.tlSel=i;tlPlayT=tlStart(i);save();tlRender(true);};
+    blocks.appendChild(b);
+    const wd=document.createElement("div");wd.style.width=w+"px";wd.innerHTML=tlBars(i,w);wave.appendChild(wd);
+  });
+  $("tlTrack").style.width=(tlTotal()*z+state.scenes.length*3+12)+"px";
+  $("tlTotal").innerHTML="মোট <b>"+state.scenes.length+" scene · "+tlTotal()+" সেকেন্ড</b> · সিলেক্ট: Scene "+(state.tlSel+1);
+  tlPreview();tlHeadPos();
+  if(rebuildEditor||!$("tlEditor").innerHTML)tlEditor();
+}
+function tlPreview(){
+  const s=state.scenes[state.tlSel];if(!s)return;
+  $("tlPreview").className="tl-preview "+(state.format==="16:9"?"p169":"p916");
+  $("tlEmoji").textContent=tlEmoji(s);
+  $("tlVdesc").textContent=s.visual||"";
+  $("tlCap").textContent=s.caption||s.line;
+  $("tlSceneNo").textContent="Scene "+(state.tlSel+1)+"/"+state.scenes.length;
+  $("tlTime").textContent=tlPlayT.toFixed(1)+"s / "+tlTotal()+"s";
+}
+function tlHeadPos(){
+  const z=state.tlZoom||14;
+  $("tlHead").style.left=(6+tlPlayT*z+state.tlSel*3)+"px";
+  $("tlTime").textContent=tlPlayT.toFixed(1)+"s / "+tlTotal()+"s";
+}
+function tlEditor(){
+  const s=state.scenes[state.tlSel];if(!s){$("tlEditor").innerHTML="";return;}
+  const cams=["close-up hook frame","wide","tracking / gentle push-in","zoom in","pan","static","low angle"];
+  $("tlEditor").innerHTML=
+   '<label>Scene '+(state.tlSel+1)+' — সংলাপ / line</label><textarea id="tlLine">'+esc(s.line)+'</textarea>'+
+   '<div class="tl-row"><div><label>Visual</label><input type="text" id="tlVisual" value="'+esc(s.visual)+'"></div>'+
+   '<div><label>জায়গা</label><input type="text" id="tlPlace" value="'+esc(s.place)+'" placeholder="যেমন: আমগাছের নিচে"></div></div>'+
+   '<div class="tl-row"><div><label>Action</label><input type="text" id="tlAction" value="'+esc(s.action)+'" placeholder="যেমন: দৌড়ে আসে"></div>'+
+   '<div><label>Expression</label><input type="text" id="tlExpr" value="'+esc(s.expression)+'" placeholder="যেমন: অবাক"></div></div>'+
+   '<div class="tl-row"><div><label>Camera</label><select id="tlCamera">'+cams.map(c=>'<option'+(s.camera===c?" selected":"")+'>'+c+'</option>').join("")+'</select></div>'+
+   '<div><label>Music mood</label><select id="tlMusic">'+["শান্ত","মজার","রহস্য","আবেগ"].map(c=>'<option'+(s.music===c?" selected":"")+'>'+c+'</option>').join("")+'</select></div></div>'+
+   '<label>Caption</label><input type="text" id="tlCaption" value="'+esc(s.caption)+'">'+
+   '<label>SFX</label><input type="text" id="tlSfx" value="'+esc(s.sfx)+'" placeholder="যেমন: বৃষ্টির শব্দ, পাখি">'+
+   '<label>Duration: <span id="tlDurVal">'+(+s.duration||8)+'</span> সেকেন্ড</label>'+
+   '<input type="range" id="tlDur" min="2" max="20" step="1" value="'+(+s.duration||8)+'">';
+  const bind=(id,key)=>{$(id).oninput=e=>{s[key]=e.target.value;save();tlRender(false);renderPlan();renderSummary();};};
+  bind("tlLine","line");bind("tlVisual","visual");bind("tlPlace","place");bind("tlAction","action");
+  bind("tlExpr","expression");bind("tlCaption","caption");bind("tlSfx","sfx");
+  $("tlCamera").onchange=e=>{s.camera=e.target.value;save();renderSummary();};
+  $("tlMusic").onchange=e=>{s.music=e.target.value;save();renderSummary();};
+  $("tlDur").oninput=e=>{s.duration=+e.target.value;$("tlDurVal").textContent=s.duration;save();tlRender(false);renderPlan();renderSummary();};
+}
+function tlAfter(){save();tlRender(true);renderPlan();renderSummary();}
+$("tlSplit").onclick=()=>{const s=state.scenes[state.tlSel];const half=Math.max(2,Math.round((+s.duration||8)/2));
+  const words=s.line.split(" "),mid=Math.ceil(words.length/2);
+  const a=Object.assign({},s,{line:words.slice(0,mid).join(" "),duration:half});
+  const b=Object.assign({},s,{line:words.slice(mid).join(" ")||s.line,duration:Math.max(2,(+s.duration||8)-half)});
+  state.scenes.splice(state.tlSel,1,a,b);state.tlSel++;tlAfter();toast("✂️ Scene দুই ভাগ হলো");};
+$("tlCopy").onclick=()=>{tlClipboard=JSON.parse(JSON.stringify(state.scenes[state.tlSel]));toast("📋 Scene copy হয়েছে");};
+$("tlPaste").onclick=()=>{if(!tlClipboard){toast("আগে একটা scene copy করুন");return;}
+  state.scenes.splice(state.tlSel+1,0,JSON.parse(JSON.stringify(tlClipboard)));state.tlSel++;tlAfter();toast("📥 Paste হলো");};
+$("tlDelete").onclick=()=>{if(state.scenes.length<=1){toast("অন্তত একটা scene থাকতে হবে");return;}
+  state.scenes.splice(state.tlSel,1);tlAfter();toast("🗑️ Scene মুছে গেল");};
+$("tlLeft").onclick=()=>{if(state.tlSel<=0)return;const i=state.tlSel;
+  [state.scenes[i-1],state.scenes[i]]=[state.scenes[i],state.scenes[i-1]];state.tlSel--;tlAfter();};
+$("tlRight").onclick=()=>{if(state.tlSel>=state.scenes.length-1)return;const i=state.tlSel;
+  [state.scenes[i+1],state.scenes[i]]=[state.scenes[i],state.scenes[i+1]];state.tlSel++;tlAfter();};
+$("tlAdd").onclick=()=>{state.scenes.splice(state.tlSel+1,0,{line:"নতুন scene-এর সংলাপ লিখুন",visual:"",caption:"",duration:8,place:"",action:"",expression:"",camera:"tracking / gentle push-in",music:state.music,sfx:""});
+  state.tlSel++;tlAfter();toast("➕ নতুন scene যোগ হলো");};
+$("tlZoomIn").onclick=()=>{state.tlZoom=Math.min(34,(state.tlZoom||14)+4);save();tlRender(false);};
+$("tlZoomOut").onclick=()=>{state.tlZoom=Math.max(7,(state.tlZoom||14)-4);save();tlRender(false);};
+$("tlSpeed").onclick=()=>{tlSpeed=tlSpeed===1?1.5:tlSpeed===1.5?0.5:1;$("tlSpeed").textContent="Speed "+tlSpeed+"x";};
+$("tlScroll").onclick=e=>{
+  if(e.target.closest(".tl-block"))return;
+  const r=$("tlTrack").getBoundingClientRect(),z=state.tlZoom||14;
+  tlPlayT=Math.max(0,Math.min(tlTotal(),(e.clientX-r.left-6)/z));
+  let acc=0;for(let i=0;i<state.scenes.length;i++){const d=+state.scenes[i].duration||8;
+    if(tlPlayT<acc+d){state.tlSel=i;break;}acc+=d;}
+  save();tlRender(true);
+};
+$("tlPlay").onclick=()=>{
+  if(tlPlaying){tlPlaying=false;clearInterval(tlTimer);$("tlPlay").textContent="▶️ Play";return;}
+  if(tlPlayT>=tlTotal())tlPlayT=0;
+  tlPlaying=true;$("tlPlay").textContent="⏸️ Pause";
+  let last=Date.now();
+  tlTimer=setInterval(()=>{
+    const now=Date.now();tlPlayT+=(now-last)/1000*tlSpeed;last=now;
+    if(tlPlayT>=tlTotal()){tlPlayT=tlTotal();tlPlaying=false;clearInterval(tlTimer);$("tlPlay").textContent="▶️ Play";}
+    let acc=0,idx=state.scenes.length-1;
+    for(let i=0;i<state.scenes.length;i++){const d=+state.scenes[i].duration||8;
+      if(tlPlayT<acc+d){idx=i;break;}acc+=d;}
+    if(idx!==state.tlSel){state.tlSel=idx;tlRender(true);
+      const sc=$("tlScroll");sc.scrollLeft=Math.max(0,tlPlayT*(state.tlZoom||14)-120);}
+    else{tlPreview();tlHeadPos();}
+  },100);
+};
+$("tlExport").onclick=()=>$("copyBtn").click();
+load();tlEnsure();render();tlRender(true);
 </script>
 </body>
 </html>
